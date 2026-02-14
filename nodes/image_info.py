@@ -20,16 +20,16 @@ class ExtractPromote:
     _work_dir = os.path.join(folder_paths.get_input_directory(), "prompt")
 
     @classmethod
-    def INPUT_TYPES(self):
+    def INPUT_TYPES(cls):
         file_types = ["json", "jsonl"]
         candidate_files = {}
         for t in file_types:
             file_list = []
-            for item in os.listdir(self._work_dir):
+            for item in os.listdir(cls._work_dir):
                 if item.endswith(f".{t}"):
                     file_list.append(str(item))
                 if not file_list:
-                    file_list = [f"[No .{t} file found in `{self._work_dir}`]"]
+                    file_list = [f"[No .{t} file found in `{cls._work_dir}`]"]
                 file_list.sort()
                 candidate_files[t] = file_list
         return {
@@ -46,7 +46,17 @@ class ExtractPromote:
         }
 
     @classmethod
-    def IS_CHANGED(self):
+    def IS_CHANGED(
+        cls,
+        padding_file_path: str,
+        finish_file_path: str,
+        start_index: int,
+        default_width: int,
+        default_height: int,
+        default_seed: int,
+        default_steps: int,
+        default_cfg: float,
+    ):
         return float("NaN")
 
     def execute(
@@ -118,16 +128,16 @@ class SaveImageInfo:
     _work_dir = folder_paths.get_output_directory()
 
     @classmethod
-    def INPUT_TYPES(self):
+    def INPUT_TYPES(cls):
         file_types = ["jsonl"]
         candidate_files = {}
         for t in file_types:
             file_list = []
-            for item in os.listdir(self._work_dir):
+            for item in os.listdir(cls._work_dir):
                 if item.endswith(f".{t}"):
                     file_list.append(str(item))
                 if not file_list:
-                    file_list = [f"[No .{t} file found in `{self._work_dir}`]"]
+                    file_list = [f"[No .{t} file found in `{cls._work_dir}`]"]
                 file_list.sort()
                 candidate_files[t] = file_list
         return {
@@ -143,6 +153,21 @@ class SaveImageInfo:
                 "prompt_logs_file": (candidate_files["jsonl"],),
             },
         }
+
+    @classmethod
+    def IS_CHANGED(
+        cls,
+        image_id: int,
+        positive_prompt: str,
+        negative_prompt: str,
+        width: int,
+        height: int,
+        seed: int,
+        steps: int,
+        cfg: float,
+        prompt_logs_file: str,
+    ):
+        return float("NaN")
 
     def execute(
         self,
@@ -180,7 +205,7 @@ class FilenamePrefix:
     FUNCTION = "execute"
 
     @classmethod
-    def INPUT_TYPES(self):
+    def INPUT_TYPES(cls):
         return {
             "required": {
                 "fstring": ("STRING", {"default": "[{image_id:06}]{seed}"}),
@@ -199,7 +224,7 @@ class ImageInfoToMarkdown:
     FUNCTION = "execute"
 
     @classmethod
-    def INPUT_TYPES(self):
+    def INPUT_TYPES(cls):
         return {
             "required": {
                 "image_info": ("STRING",),

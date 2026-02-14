@@ -11,7 +11,7 @@ class SyncImageOutput:
     FUNCTION = "execute"
 
     @classmethod
-    def INPUT_TYPES(self):
+    def INPUT_TYPES(cls):
         return {
             "required": {
                 "image_a": ("IMAGE",),
