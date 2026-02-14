@@ -155,6 +155,7 @@ class SaveImageInfo:
         cfg: float,
         prompt_logs_file: str,
     ) -> tuple[str]:
+        prompt_logs_file = os.path.join(self._work_dir, prompt_logs_file)
         image_info = {
             "image_id": image_id,
             "positive_prompt": positive_prompt,
@@ -165,7 +166,7 @@ class SaveImageInfo:
             "steps": steps,
             "cfg": cfg,
         }
-        json_string = json.dumps(image_info)
+        json_string = json.dumps(image_info, ensure_ascii=False)
         with open(prompt_logs_file, "a", encoding="utf-8") as f:
             f.write(json_string + "\n")
         return (json_string,)
@@ -188,3 +189,31 @@ class FilenamePrefix:
 
     def execute(self, fstring: str, image_info: str) -> tuple[str]:
         return (fstring.format(**json.loads(image_info)),)
+
+
+class ImageInfoToMarkdown:
+    CATEGORY = "Nekokit"
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("result",)
+    FUNCTION = "execute"
+
+    @classmethod
+    def INPUT_TYPES(self):
+        return {
+            "required": {
+                "image_info": ("STRING",),
+            },
+        }
+
+    def execute(self, image_info: str) -> tuple[str]:
+        image_info = json.loads(image_info)
+        return (
+            f"Image_ID: {image_info.get('image_id', '**缺失**')}\n"
+            f"Positive_Prompt: {image_info.get('positive_prompt', '**缺失**')}\n"
+            f"Negative_Prompt: {image_info.get('negative_prompt', '**缺失**')}\n"
+            f"Width: {image_info.get('width', '**缺失**')}\n"
+            f"Height: {image_info.get('height', '**缺失**')}\n"
+            f"Seed: {image_info.get('seed', '**缺失**')}\n"
+            f"Steps: {image_info.get('steps', '**缺失**')}\n"
+            f"CFG: {image_info.get('cfg', '**缺失**')}\n",
+        )
