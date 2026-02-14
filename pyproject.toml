@@ -1,0 +1,16 @@
+[project]
+name = "comfyui-nekokit"
+version = "0.1.0"
+description = "猫猫的 ComfyUI 节点合集"
+license = { file = "LICENSE" }
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/nek0x1a/comfyui-nekokit"
+
+[tool.comfy]
+PublisherId = "nek0x1a"
+DisplayName = "ComfyUI-Nekokit"
+Icon = ""
