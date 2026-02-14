@@ -64,6 +64,7 @@ class ExtractPromote:
         finish_file_path = os.path.join(self._work_dir, finish_file_path)
         with open(padding_file_path, "r", encoding="utf-8") as f:
             content = f.readlines()
+        content = list(filter(lambda item: item.strip() != "", content))
         selected_content = content.pop(start_index)
         with open(padding_file_path, "w", encoding="utf-8") as f:
             f.writelines(content)
