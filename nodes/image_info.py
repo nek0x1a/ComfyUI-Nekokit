@@ -63,13 +63,13 @@ class ExtractPromote:
         padding_file_path = os.path.join(self._work_dir, padding_file_path)
         finish_file_path = os.path.join(self._work_dir, finish_file_path)
         with open(padding_file_path, "r", encoding="utf-8") as f:
-            first_line = f.readline()
-            rest_content = f.readlines()
+            content = f.readlines()
+        selected_content = content.pop(start_index)
         with open(padding_file_path, "w", encoding="utf-8") as f:
-            f.writelines(rest_content)
+            f.writelines(content)
         with open(finish_file_path, "a", encoding="utf-8") as f:
-            f.write(first_line)
-        image_config = json.loads(first_line)
+            f.write(selected_content)
+        image_config = json.loads(selected_content)
         image_config["width"] = (
             default_width
             if image_config.get("width") is None
