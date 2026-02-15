@@ -3,6 +3,8 @@ import json
 import folder_paths
 from logging import info
 
+from .utils import get_specified_type
+
 
 class ExtractPromote:
     CATEGORY = "Nekokit"
@@ -21,21 +23,13 @@ class ExtractPromote:
 
     @classmethod
     def INPUT_TYPES(cls):
-        file_types = ["json", "jsonl"]
-        candidate_files = {}
-        for t in file_types:
-            file_list = []
-            for item in os.listdir(cls._work_dir):
-                if item.endswith(f".{t}"):
-                    file_list.append(str(item))
-                if not file_list:
-                    file_list = [f"[No .{t} file found in `{cls._work_dir}`]"]
-                file_list.sort()
-                candidate_files[t] = file_list
+        candidate_files = get_specified_type(cls._work_dir, "jsonl")
+        if not candidate_files:
+            candidate_files = [f"[No .jsonl file found in `{cls._work_dir}`]"]
         return {
             "required": {
-                "padding_file_path": (candidate_files["jsonl"],),
-                "finish_file_path": (candidate_files["jsonl"],),
+                "padding_file_path": (candidate_files,),
+                "finish_file_path": (candidate_files,),
                 "start_index": ("INT", {"default": 0}),
                 "default_width": ("INT", {"default": 512}),
                 "default_height": ("INT", {"default": 512}),
@@ -76,6 +70,10 @@ class ExtractPromote:
             content = f.readlines()
         content = list(filter(lambda item: item.strip() != "", content))
         selected_content = content.pop(start_index)
+        if content and not content[-1].endswith("\n"):
+            content[-1] += "\n"
+        if not content:
+            content.append("\n")
         with open(padding_file_path, "w", encoding="utf-8") as f:
             f.writelines(content)
         with open(finish_file_path, "a", encoding="utf-8") as f:
@@ -129,17 +127,9 @@ class SaveImageInfo:
 
     @classmethod
     def INPUT_TYPES(cls):
-        file_types = ["jsonl"]
-        candidate_files = {}
-        for t in file_types:
-            file_list = []
-            for item in os.listdir(cls._work_dir):
-                if item.endswith(f".{t}"):
-                    file_list.append(str(item))
-                if not file_list:
-                    file_list = [f"[No .{t} file found in `{cls._work_dir}`]"]
-                file_list.sort()
-                candidate_files[t] = file_list
+        candidate_files = get_specified_type(cls._work_dir, "jsonl")
+        if not candidate_files:
+            candidate_files = [f"[No .jsonl file found in `{cls._work_dir}`]"]
         return {
             "required": {
                 "image_id": ("INT", {"default": 0}),
@@ -150,7 +140,7 @@ class SaveImageInfo:
                 "seed": ("INT", {"default": 0}),
                 "steps": ("INT", {"default": 0}),
                 "cfg": ("FLOAT", {"default": 0.0}),
-                "prompt_logs_file": (candidate_files["jsonl"],),
+                "prompt_logs_file": (candidate_files,),
             },
         }
 
